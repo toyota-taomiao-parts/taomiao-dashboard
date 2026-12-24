@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process');
 const XLSX=require('xlsx');
 const ROOT=path.resolve(__dirname,'..');
 const TMCALC=require('./engine.js');
-const IN=path.join(ROOT,'上傳報表'),STATE=path.join(ROOT,'ci','state.json'),TPL=path.join(ROOT,'ci','template.html'),OUT=path.join(ROOT,'docs');
+const IN=ROOT,SKIP=new Set(['.git','.github','ci','docs','node_modules']),STATE=path.join(ROOT,'ci','state.json'),TPL=path.join(ROOT,'ci','template.html'),OUT=path.join(ROOT,'docs');
 const rows=(wb,n)=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null});
 const S=v=>v==null?'':String(v).replace(/\s/g,'');
 function classify(buf){const head=XLSX.read(buf,{type:'buffer',sheetRows:30});const names=head.SheetNames;
@@ -21,7 +21,8 @@ function classify(buf){const head=XLSX.read(buf,{type:'buffer',sheetRows:30});co
  if(has('廠別歸屬'))return {kind:'map',data:rows(full(),names[0]),label:'廠別對應表'};
  if(has('姓名')&&has('工號'))return {kind:'emp',data:rows(full(),names[0]),label:'員工判別'};
  return null}
-function walk(d){let o=[];if(!fs.existsSync(d))return o;for(const n of fs.readdirSync(d)){const p=path.join(d,n);const st=fs.statSync(p);if(st.isDirectory())o=o.concat(walk(p));else o.push(p)}return o}
+// 整個儲存庫都找（最外層、上傳報表、任何子資料夾都讀得到），只跳過系統資料夾
+function walk(d){let o=[];if(!fs.existsSync(d))return o;for(const n of fs.readdirSync(d)){if(d===ROOT&&SKIP.has(n))continue;const p=path.join(d,n);const st=fs.statSync(p);if(st.isDirectory())o=o.concat(walk(p));else o.push(p)}return o}
 function gitTime(p){try{return +cp.execFileSync('git',['log','-1','--format=%ct','--',p],{cwd:ROOT,stdio:['ignore','pipe','ignore']}).toString().trim()||0}catch(e){return 0}}
 const pad=x=>x.trim().split('/').map((v,i)=>i?v.padStart(2,'0'):v).join('/');
 function p7range(data){for(const sh of data){for(const row of sh.slice(0,12)){for(const c of row||[]){const m=String(c||'').match(/日結日期[：:]\s*(\d{4}\/\d{1,2}\/\d{1,2})\s*~\s*(\d{4}\/\d{1,2}\/\d{1,2})/);if(m)return [pad(m[1]),pad(m[2])]}}}return null}
