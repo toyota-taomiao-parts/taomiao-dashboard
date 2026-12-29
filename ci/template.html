@@ -402,8 +402,7 @@ table.dd tr.shop td{background:#e0e8fb;font-weight:700;border-top:2px solid #1d4
 table.dd tr.kid td{font-size:14px;color:#6b7280;padding-top:5px;padding-bottom:5px}table.dd tr.kid td:first-child{padding-left:20px;font-size:15px}
 table.dd tr.grp td{background:#f3f5f9;font-size:14px;font-weight:700;color:#374151}table.dd tr.sum td{background:#e8eefc;font-weight:700;border-top:2px solid #1d4ed8}
 table.dd tr.all td{background:#1e3a8a;color:#fff;font-weight:700}
-.ddb{margin-bottom:18px}.ddb.wk1{max-width:760px}
-.wkb{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.wkb button{border:0;border-radius:18px;padding:9px 14px;font-size:15px;font-weight:700;cursor:pointer;background:#e6eaf2;color:#1f2937}.wkb button span{font-weight:500}.wkb button[aria-pressed=true]{background:#1d4ed8;color:#fff}@media (max-width:640px){.wkb{gap:6px}.wkb button{padding:8px 10px;font-size:13px}}
+.ddb{margin-bottom:18px}
 table.dd td.wk{color:#1d4ed8;font-weight:700;background:#f3f6fe}table.dd tr.all td.wk{color:#fff;background:#1e3a8a}table.dd tr.shop td.wk{background:#d5e0fa}table.dd tr.sum td.wk{background:#dde6fb}
 .dnote{font-size:13px;color:#6b7280;margin:6px 0}
 @media (max-width:640px){.rc.panel.wd{padding:8px 5px}.wd .fbox{padding:5px 3px 6px;border-width:2px}table.dd{font-size:14px}table.dd th,table.dd td{padding:7px 5px}table.dd th{font-size:13px}table.dd th:first-child,table.dd td:first-child{padding-left:8px}table.dd tr.kid td{font-size:13px}table.dd tr.kid td:first-child{padding-left:8px}table.dd td:first-child{font-size:15px}table.dd tr.kid td:first-child{font-size:13px}}
@@ -1030,36 +1029,34 @@ function ddChunks(amtMode){const dn=+D.date.slice(8);if(!amtMode)return Array.fr
 function ddCols(mode,amtMode,get){const Y=+D.date.slice(0,4),Mo=+D.date.slice(5,7),dn=+D.date.slice(8),dim=new Date(Y,Mo,0).getDate();const mon=d=>d-(new Date(Y,Mo-1,d).getDay()+6)%7;
  const all=Object.keys(MOMS);let ch=ddChunks(amtMode);const cols=[];
  if(mode==='d'){ch.forEach(c=>{if(!all.some(u=>Math.abs(get(u,c))>0.5))return;cols.push(c.a===c.b?{n:Mo+'/'+c.a,s:'週'+'日一二三四五六'[new Date(Y,Mo-1,c.a).getDay()],c:[c]}:{n:c.a+'–'+c.b,s:'合併',mg:1,c:[c]})})}
- else{const W=ddWeeks(amtMode),w=W[Math.min(state.wi==null?W.length-1:state.wi,W.length-1)];
-  const mg=w.c.length===1&&w.c[0].a!==w.c[0].b;
-  cols.push(mg?{n:w.c[0].a+'–'+w.c[0].b,s:'合併',mg:1,wk:1,c:w.c}:{n:'第'+w.i+'週',s:w.cut?Mo+'/'+w.c[0].a+'–'+w.b:'合計',mg:w.cut,wk:1,c:w.c})}
+ else ddWeeks(amtMode).forEach(w=>{if(!w.c.length)return;const a=w.c[0].a,b=Math.max(w.b,w.c[w.c.length-1].b),mg=w.cut||b>w.b;
+  cols.push({n:'第'+w.i+'週',s:Mo+'/'+(a===b?a:a+'–'+b),mg,wk:w.now,c:w.c})});
  return cols.reverse()}
 // 週：週一～週日，只算當月；金額若有合併的多日報表，歸到起始那一週
 function ddWeeks(amtMode){const Y=+D.date.slice(0,4),Mo=+D.date.slice(5,7),dn=+D.date.slice(8),dim=new Date(Y,Mo,0).getDate();const ch=ddChunks(amtMode),W=[];
  for(let a=1,i=1;a<=dn;i++){const b=Math.min(dim,a+(7-new Date(Y,Mo-1,a).getDay())%7);const c=ch.filter(x=>x.a>=a&&x.a<=b);W.push({i,a,b,c,cut:c.length&&c[0].a>a?1:0,now:b>=dn});a=b+1}
  return W}
-function ddWkBtns(amtMode){const Mo=+D.date.slice(5,7),W=ddWeeks(amtMode),n=W.length-1,on=Math.min(state.wi==null?n:state.wi,n);
- return `<div class="wkb" role="group" aria-label="選擇週次">${W.map((w,k)=>w.c.length?`<button aria-pressed="${k===on}" onclick="state.wi=${k===n?'null':k};detail()">第${w.i}週 <span>${Mo}/${w.a}–${w.b}${w.now?'（本週）':''}</span></button>`:'').join('')}</div>`}
+const ddMg=()=>{const c=ddChunks(1).filter(c=>c.a!==c.b),m=+D.date.slice(5,7);return c.map(c=>m+'/'+c.a+'–'+c.b).join('、')};
 function ddTables(c,SI,SUBST,SEPx){const key=c.key,idx=key==='sales'?SMK.indexOf(state.sm):key==='brake'?0:state.subi||0;const am=key==='sales'||(key==='six'&&idx===0);
  const src=key==='sales'?X.sales[idx]:key==='six'?(idx?{a:SIX.key[idx-1][1]}:X.six[0]):X[key][idx];const po=!!(SUBST&&SI&&SI.po);
  const A=TM.AMT||{};const f=!am?null:key==='six'?o=>o.x:idx===0?null:idx===1?o=>o.n:o=>o.c;const cv=(k,u)=>{if(!k)return 0;const o=A[k];return f?(f(o)[u]||0):(o.n[u]||0)+(o.c[u]||0)};
  const DQ=TM.DQ&&TM.DQ[key]&&TM.DQ[key][idx];if(am?!TM.AMT:!DQ)return '<div class="dnote">下次更新報表後就會顯示。</div>';
  const get=am?(u,ch)=>cv(ch.k,u)-cv(ch.pk,u):(u,ch)=>(DQ[u]||{})[String(ch.a).padStart(2,'0')]||0;
- const cols=ddCols(state.vw,am,get);const TR=key==='sales'&&idx<2&&PER.v.sales[idx].tr||{};if(Object.values(TR).some(v=>v))cols.unshift({n:'鈑噴',s:'轉送',tr:1});
+ const cols=ddCols(state.vw,am,get);const TR=key==='sales'&&idx<2&&PER.v.sales[idx].tr||{};if(Object.values(TR).some(v=>v))cols.push({n:'鈑噴',s:'轉送',tr:1});
  const val=(us,w)=>us.reduce((s,u)=>s+(w.tr?(TR[u]||0):w.c.reduce((x,ch)=>x+get(u,ch),0)),0);
- const F=v=>{if(!am)return Math.round(v).toLocaleString();const w=v/1e4;const r=Math.abs(w)<10?Math.round(w*10)/10:Math.round(w);return (r||0).toLocaleString()};
- const unit=am?'萬元':key==='tpms'?'顆':key==='six'?'件':c.unit;
- const P=u=>u+' '+NM[u];const row=(l,us,cl)=>`<tr class="${cl}"><td>${l}</td><td class="tt">${F(us.reduce((s,u)=>s+(src.a[u]||0),0))}</td>${cols.map(w=>`<td${w.wk?' class="wk"':''}>${F(val(us,w))}</td>`).join('')}</tr>`;
+ const F=v=>{if(!am)return Math.round(v).toLocaleString();const r=Math.round(v)||0;return (r<0?'−$':'$')+Math.abs(r).toLocaleString()};const LEN=[];const FL=(v,i)=>{const t=F(v);LEN[i]=Math.max(LEN[i]||0,t.length);return t};
+ const unit=am?'元':key==='tpms'?'顆':key==='six'?'件':c.unit;
+ const P=u=>u+' '+NM[u];const row=(l,us,cl)=>`<tr class="${cl}"><td>${l}</td><td class="tt">${FL(us.reduce((s,u)=>s+(src.a[u]||0),0),0)}</td>${cols.map((w,i)=>`<td${w.wk?' class="wk"':''}>${FL(val(us,w),i+1)}</td>`).join('')}</tr>`;
  const vis=new Set(scopeCodes());const body={},tot=[];
  ['北區','南區'].forEach(rg=>{let b='';const inR=u=>vis.has(u)&&STREG[u]===rg;
   if(SUBST){const ps=c.sites.map(r=>r[0]).filter(inR).sort();if(!ps.length)return;const ru=[];ps.forEach(p=>{const ks=[...vis].filter(u=>u!==p&&MOMS[u]===p).sort();const g=po?[p]:[p].concat(ks);ru.push(...g);b+=row(P(p),g,'shop')+(ks.length?row('└ 服務廠本身',[p],'kid')+ks.map(u=>row('└ 保修站 '+P(u),[u],'kid')).join(''):'')});tot.push(...ru);if(ps.length>1)b+=row(rg+'小計',ru,'sum')}
   else{const L=SEPx.filter(r=>inR(r[0]));if(!L.length)return;[['p','服務廠'],['s','保修站']].forEach(([k,n])=>{const us=L.filter(r=>r[3]===k).map(r=>r[0]);if(!us.length)return;tot.push(...us);b+=`<tr class="grp"><td>${n}</td>${'<td></td>'.repeat(cols.length+1)}</tr>`+us.map(u=>row(P(u),[u],'')).join('')+(us.length>1?row(n+'小計',us,'sum'):'')})}
   body[rg]=b});
- const ph=innerWidth<=640,W1=ph?106:236,cw=w=>{const l=Math.max(F(w?val(tot,w):tot.reduce((s,u)=>s+(src.a[u]||0),0)).length*(ph?8.2:9.6),(w?w.n:'當月').length*(ph?8:9));return Math.ceil(Math.max(l,ph?28:34)+(ph?11:22))};
- const cg=`<colgroup><col style="width:${W1}px">${[null].concat(cols).map(w=>`<col style="width:${cw(w)}px">`).join('')}</colgroup>`;const mw=W1+[null].concat(cols).reduce((s,w)=>s+cw(w),0);
- const th=`<tr><th>廠別<small>${unit}</small></th><th>當月<small>累計</small></th>${cols.map(w=>`<th${w.wk?' class="wk"':''}>${w.n}<small>${w.s}</small></th>`).join('')}</tr>`;const RG=Object.keys(body);
- return (state.vw==='w'?ddWkBtns(am):'')+RG.map((rg,i)=>`<div class="ddb${state.vw==='w'?' wk1':''}"><h3 class="rt">${state.site?state.site+' '+NM[state.site]:rg}</h3><div class="dhead"><table class="dd" style="min-width:${mw}px">${cg}<tbody>${th}</tbody></table></div><div class="dscr"><table class="dd" style="min-width:${mw}px">${cg}<tbody>${i===0&&RG.length>1?row('全桃苗',tot,'all'):''}${body[rg]}</tbody></table></div></div>`).join('')
-  +(cols.some(w=>w.mg)?'<div class="dnote">「合併」：這幾天只有一份累計報表，金額無法逐日或逐週拆開。</div>':'')}
+ const RG0=Object.keys(body),ph=innerWidth<=640,W1=ph?106:236,all0=RG0.length>1?row('全桃苗',tot,'all'):'',cw=(w,i)=>{const l=Math.max((LEN[i]||0)*(ph?8.2:9.6),(w?w.n:'當月').length*(ph?8:9),(w?w.s.length:0)*(ph?6.9:6.6));return Math.ceil(Math.max(l,ph?28:34)+(ph?11:22))};
+ const cg=`<colgroup><col style="width:${W1}px">${[null].concat(cols).map((w,i)=>`<col style="width:${cw(w,i)}px">`).join('')}</colgroup>`;const mw=W1+[null].concat(cols).reduce((s,w,i)=>s+cw(w,i),0);
+ const th=`<tr><th>廠別<small>單位：${unit}</small></th><th>當月<small>累計</small></th>${cols.map(w=>`<th${w.wk?' class="wk"':''}>${w.n}<small>${w.s}</small></th>`).join('')}</tr>`;const RG=Object.keys(body);
+ return RG.map((rg,i)=>`<div class="ddb"><h3 class="rt">${state.site?state.site+' '+NM[state.site]:rg}</h3><div class="dhead"><table class="dd" style="min-width:${mw}px">${cg}<tbody>${th}</tbody></table></div><div class="dscr"><table class="dd" style="min-width:${mw}px">${cg}<tbody>${i===0?all0:''}${body[rg]}</tbody></table></div></div>`).join('')
+  +(cols.some(w=>w.mg)?`<div class="dnote">${ddMg()} 只有一份累計報表，金額無法拆開，合併顯示。</div>`:'')}
 function ddSync(){const L=[...document.querySelectorAll('.dscr')];L.forEach(s=>s.addEventListener('scroll',()=>{s.previousElementSibling.scrollLeft=s.scrollLeft;L.forEach(o=>{if(o!==s&&o.scrollLeft!==s.scrollLeft)o.scrollLeft=s.scrollLeft})},{passive:true}))}
 // ===== 專員／技師排行（右側面板）=====
 const PSPEC=()=>{const k=state.card;const c=D.cards.find(x=>x.key===k);let idx=0,nm='',unit=c.unit,src=null,amt=false,note='';
