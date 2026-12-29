@@ -154,7 +154,7 @@ td.lag{color:#b91c1c;font-weight:700}tr.sub th,tr.sub td{background:#eef2fd;font
 .crib{display:flex;justify-content:space-between;align-items:center;background:#ea580c;color:#fff;padding:10px 14px;border-radius:8px 8px 0 0;font-size:18px;margin-top:8px}.crib button{font:inherit;font-size:14px;font-weight:700;background:#fff;color:#ea580c;border:0;border-radius:6px;padding:5px 12px;cursor:pointer}.cpar{background:#eef2fd;color:#1e3a8a;padding:7px 14px;font-size:15px}
 .fbox.fsub table.it th,.bwrap:not(.par) table.it th,.csub table.it th{background:#ffedd5;color:#9a3412;border-bottom-color:#fdba74}.fbox.fsub h3.rt,.bwrap:not(.par) h3.rt,.csub h3.rt{background:#ea580c}.fbox.fsub table.it td.act,.bwrap:not(.par) table.it td.act,.csub table.it td.act{color:#c2410c}
 .rtabs{display:grid;grid-template-columns:1fr;gap:24px;margin-top:10px;max-width:1100px}.rtabs.two{grid-template-columns:1fr 1fr}
-table.it td.df{font-weight:600}table.it td.df.neg{color:var(--bad)}table.it td.df.pos{color:#047857}
+table.it td.df{font-weight:600}table.it th.h-df small{white-space:normal;word-break:keep-all}table.it td.df.neg{color:var(--bad)}table.it td.df.pos{color:#047857}
 button.tg{margin-left:10px;font:inherit;font-size:13px;padding:2px 10px;border:1px solid #c7d4f7;border-radius:12px;background:#eef2fd;color:#1d4ed8;cursor:pointer}button.tg.on{background:#1d4ed8;color:#fff}
 .stctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0}.stctl button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);border-radius:8px;background:#fff;cursor:pointer}
 h3.rt{font-size:18px;margin:0 0 6px;padding:6px 12px;background:#1d4ed8;color:#fff;border-radius:8px 8px 0 0}
@@ -188,7 +188,7 @@ table.mat thead th:first-child,table.mat tbody th{position:sticky;left:0;z-index
  table.it td{border:0!important;padding:2px 0!important;text-align:left;font-size:15px}table.it td.nm{grid-column:1/-1;font-size:15px}
  table.it tr.grp td,table.it tr.rgh td{grid-column:1/-1}
  table.it td.dy::before,table.it td.tgt::before,table.it td.act::before,table.it td.rate::before,table.it td.df::before{display:block;font-size:11px;color:#6b7280;font-weight:500}
- table.it td.dy::before{content:'當日'}table.it td.tgt::before{content:'目標'}table.it td.act::before{content:'實績'}table.it td.rate::before{content:'達成率'}table.it td.df::before{content:'差額'}
+ table.it td.dy::before{content:'當日'}table.it td.tgt::before{content:'目標'}table.it td.act::before{content:'實績'}table.it td.rate::before{content:'達成率'}table.it td.df::before{content:'推進差額'}
  table.it tr.strow{padding-left:18px}table.it tr.strow td.nm{padding-left:0!important}
  table.it tr.bad{background:#fff5f5}table.it tr.sum{background:#e8eefc;border-top:2px solid #1d4ed8}
  .kc.one .kv,.kc.par .kv{font-size:30px}
@@ -324,7 +324,7 @@ table.it thead th small.thc{display:block;font-size:11.5px;color:#1d4ed8;font-we
  table.it tr:not(.strow):not(.gsp):not(.grp):not(.pprow) td.df{order:7;text-align:left!important}
  table.it tr:not(.strow):not(.gsp):not(.grp):not(.pprow) td.shr{order:8}
  table.it tr:not(.strow):not(.gsp):not(.grp):not(.pprow) td{background:transparent!important}table.it tbody tr.bad:not(.shop):not(.sum):not(.strow){background:#fdecec}
- table.it td.df::before{content:'差額 '!important;display:inline!important;font-size:11px;color:#6b7280;font-weight:500}
+ table.it td.df::before{content:'推進差額 '!important;display:inline!important;font-size:11px;color:#6b7280;font-weight:500}
 }
 
 /* 橫式商品圖、carmax 置中 */
@@ -926,7 +926,7 @@ function detail(){
   return {code:r[0],name:r[1],reg:r[2],p,s,tot,t,day,rate:t?tot/t:null}}).sort((a,b)=>a.code.localeCompare(b.code));
  const totLbl=c.key==='brake'?BQ+'累計':c.key==='tpms'?'台份':'合計';
  const SEPx=c.key==='sales'?c.sepm[state.sm]:c.sep;const HD=SUB?Object.keys(SI.d||{}).length>0:SEPx?SEPx.some(r=>r[6]!=null):rows.some(r=>r.day!=null);
- const dif=r=>{if(!r.t||r.tot==null)return '<td class="n df"></td>';const d=r.tot-r.t;const v=CU==='元'?Math.round(Math.abs(d)):Math.abs(d);if(!v)return '<td class="n df">0</td>';return `<td class="n df ${d<0?'neg':'pos'}">${d<0?'−':'+'}${fmt(v,CU)}</td>`};
+ const dif=r=>{if(!r.t||r.tot==null)return '<td class="n df"></td>';const d=r.tot-r.t*EXP;const v=Math.round(Math.abs(d));if(!v)return '<td class="n df">0</td>';return `<td class="n df ${d<0?'neg':'pos'}">${d<0?'−':'+'}${fmt(v,CU)}</td>`};
  const MO=c.key==='brake'&&X.brake[1]&&X.brake[1].m?X.brake[1].m:null;const moV=(r,i)=>r.mo?r.mo[i]:(r.code?(MO[i].a[r.code]||0):null);const moC=r=>MO?MO.map((m,i)=>`<td class="n mo">${fmt(moV(r,i))}</td>`).join('')+`<td class="mos">${MO.map((m,i)=>`<span>${m.n} <b>${fmt(moV(r,i))}</b></span>`).join('')}</td>`:'';
  const line=(r,cls,label,m)=>{const bad=r.rate!=null&&r.rate<EXP;const ks=m&&SUBST?kids(m):[];const tg=false?`<button class="tg" onclick="tgSt('${m}',this)">▸ ${ks.length} 站</button>`:'';const pa=r.code?` pk" data-c="${r.code}" data-g="${MOMS[r.code]||r.code}" onclick="pk('${r.code}')`:'';return `<tr class="${cls||''} ${bad?'bad':''}${pa}"><td class="nm">${label}${tg}</td>${HD?`<td class="n dy">${r.day==null?'—':fmt(r.day)}</td>`:''}${moC(r)}<td class="n tgt">${r.t?fmt(r.t,CU):'—'}</td><td class="n act">${fmt(r.tot,CU)}</td><td class="n rate">${pct(r.rate)}</td>${dif(r)}${SHR?`<td class="n shr">${r.code&&PAR?shr(r.code):''}</td>`:''}</tr>`};
  const SHR=false;const shr=m=>{const g=[m].concat(kids(m));const pa=g.reduce((x,k)=>x+(PAR.a[k]||0),0);const sa=g.reduce((x,k)=>x+(SI.a[k]||0),0);return pa?Math.round(sa/pa*100)+'%':'—'};
@@ -993,7 +993,7 @@ function detail(){
   topx=`<h3 style="font-size:16px;margin:10px 0 6px">六類重點商品（10 項，數量）</h3><div class="grid">${ks}</div>`;extra=`<div style="max-width:720px;margin-top:22px"><div><h3 style="font-size:16px;margin:0 0 6px">其他六類商品（無目標，依數量排序）</h3><div class="others">${os}</div><div class="legend">點品項看各據點數量。「未分類」＝件號不在對照表，新車型件號要補進對照表。</div></div></div>`;
  }
  const dshort=D.date.replace(/^\d{4}\//,'').replace(/^0/,'');
- const thead=`<thead><tr><th>廠別</th>${HD?`<th class="n h-dy">當日<small>${dshort}</small></th>`:''}${MO?MO.map(m=>`<th class="n h-mo">${m.n}</th>`).join(''):''}<th class="n h-tgt">目標${c.key==='brake'?'<small>'+BQ.replace(' ','')+'累計</small>':''}</th><th class="n h-act">實績${c.key==='brake'?'<small>'+BQ.replace(' ','')+'累計</small>':c.key==='tpms'?'<small>台份</small>':''}</th><th class="n h-rate">達成率</th><th class="n h-df">差額<small>實績−目標</small></th>${SHR?`<th class="n h-shr">佔${PAR.name}</th>`:''}</tr></thead>`;
+ const thead=`<thead><tr><th>廠別</th>${HD?`<th class="n h-dy">當日<small>${dshort}</small></th>`:''}${MO?MO.map(m=>`<th class="n h-mo">${m.n}</th>`).join(''):''}<th class="n h-tgt">目標${c.key==='brake'?'<small>'+BQ.replace(' ','')+'累計</small>':''}</th><th class="n h-act">實績${c.key==='brake'?'<small>'+BQ.replace(' ','')+'累計</small>':c.key==='tpms'?'<small>台份</small>':''}</th><th class="n h-rate">達成率</th><th class="n h-df">推進差額<small>階段實績−<wbr>階段應推目標</small></th>${SHR?`<th class="n h-shr">佔${PAR.name}</th>`:''}</tr></thead>`;
  const RG=Object.keys(tbr).filter(k=>tbr[k]);
  const anyK=false;
  const SN=SUB?SI.name:'';const PN=PAR?PAR.name:'';
