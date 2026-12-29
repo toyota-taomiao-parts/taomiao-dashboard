@@ -30,6 +30,13 @@ function hdrIdx(rows,test){for(let i=0;i<rows.length;i++){const r=rows[i];if(r&&
 function cols(h){const m={};h.forEach((c,i)=>{const k=S(c).replace(/[\r\n\s]/g,'');if(k&&!(k in m))m[k]=i});return m}
 function serialToYMD(v){if(typeof v==='number'){const d=new Date(Math.round((Math.floor(v)-25569)*86400000));return d.toISOString().slice(0,10)}
  const s=S(v).replace(/\//g,'-');const m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:s}
+// ===== SRP801 月累計 → 各據點金額（主計算與每日累計共用同一口徑） =====
+function srpAmt(SR,U){const sh=hdrIdx(SR,r=>r.some(c=>S(c)==='SUMAMT'));if(sh<0)throw new Error('SRP801 找不到 SUMAMT 欄');const sc=cols(SR[sh]);
+ const res={'全商品不含櫃販':{},'櫃販':{},'六類':{}};const AP=new Set(CFG.salesAll),CP=new Set(CFG.counter);
+ for(const r of SR.slice(sh+1)){const f=S(r[sc['DLRCD']])+S(r[sc['BRNHCD']]);const u=U[f];if(!u)continue;const a=num(r[sc['SUMAMT']])||0,pc=S(r[sc['PROCD']]),rd=S(r[sc['REDYCD']]);
+  const no45=rd!=='400'&&rd!=='500';if(AP.has(pc)&&no45)add(res['全商品不含櫃販'],u,a);if(rd==='400'&&CP.has(pc))add(res['櫃販'],u,a);if(pc==='6'&&no45)add(res['六類'],u,a)}
+ return res}
+const cumOf=r=>{const f=o=>{const q={};for(const k in o){const v=Math.round(o[k]);if(v)q[k]=v}return q};return {n:f(r['全商品不含櫃販']),c:f(r['櫃販']),x:f(r['六類'])}};
 // ===== 主計算 =====
 function compute(inp){
  const err=[],warn=[];
@@ -103,10 +110,9 @@ function compute(inp){
  const WD=inp.wd;if(WD&&WD.t>0){const wdd=String(WD.date||'').replace(/-/g,'/');const ld=last.replace(/-/g,'/');const norm=x=>x.split('/').map((v,i)=>i?v.padStart(2,'0'):v).join('/');if(!wdd||norm(wdd)===norm(ld)){wdE=WD.e;wdT=WD.t}else if(norm(wdd)>norm(ld))err.push('PTR007 只到 '+ld+'，但 TOYOTA服務營業統計表已經是 '+wdd+'：PTR007 可能沒上傳到，或下載成「統計表」，請上傳 PTR007P1 明細');else warn.push('TOYOTA服務營業統計表日期 '+wdd+' 和資料日 '+ld+' 不同，工作天改用日曆')}
  if(wdE==null){warn.push('沒有本月工作天（TOYOTA服務營業統計表或工作日曆），應有進度以 100% 計');wdE=1;wdT=1}
  // ---- SRP801 ＋ 轉送
- const SR=inp.srp801;const sh=hdrIdx(SR,r=>r.some(c=>S(c)==='SUMAMT'));if(sh<0)throw new Error('SRP801 找不到 SUMAMT 欄');const sc=cols(SR[sh]);
- const res={'全商品不含櫃販':{},'櫃販':{},'六類':{}};const AP=new Set(CFG.salesAll),CP=new Set(CFG.counter);
- for(const r of SR.slice(sh+1)){const f=S(r[sc['DLRCD']])+S(r[sc['BRNHCD']]);const u=U[f];if(!u)continue;const a=num(r[sc['SUMAMT']])||0,pc=S(r[sc['PROCD']]),rd=S(r[sc['REDYCD']]);
-  const no45=rd!=='400'&&rd!=='500';if(AP.has(pc)&&no45)add(res['全商品不含櫃販'],u,a);if(rd==='400'&&CP.has(pc))add(res['櫃販'],u,a);if(pc==='6'&&no45)add(res['六類'],u,a)}
+ const res=srpAmt(inp.srp801,U);const AP=new Set(CFG.salesAll),CP=new Set(CFG.counter);
+ // 每日累計金額：只留當月、資料日以前；資料日用本次的 SRP801
+ const AMT_D={};{const ym=last.slice(0,7);for(const k of Object.keys(inp.amt||{}).sort())if(k.slice(0,7)===ym&&k<last)AMT_D[k]=inp.amt[k];AMT_D[last]=cumOf(res)}
  res['全商品含櫃販']={...res['全商品不含櫃販']};for(const k in res['櫃販'])add(res['全商品含櫃販'],k,res['櫃販'][k]);
  const tr={};const TRS=inp.trans;
  if(TRS){let hr=-1,vr=-1;for(let i=0;i<TRS.length;i++){const r=TRS[i]||[];if(hr<0&&r.slice(3).filter(c=>typeof c==='string'&&/^C\d/.test(c.trim())).length>=5)hr=i;if(r.some(c=>S(c).replace(/\s/g,'')==='轉送合計')){for(let k=i;k<Math.min(i+20,TRS.length);k++)if((TRS[k]||[]).some(c=>S(c).replace(/\s/g,'')==='零件收入')){vr=k;break}if(vr>=0)break}}
@@ -210,17 +216,20 @@ function compute(inp){
  const EM=inp.emp;const eh=hdrIdx(EM,r=>r.some(c=>S(c)==='姓名'));const ec=cols(EM[eh]);const NMAP={};
  for(const r of EM.slice(eh+1)){const id=S(r[ec['工號']]);if(used.has(id)&&!(id in NMAP))NMAP[id]=S(r[ec['姓名']])}
  const PER={v:V,n:NMAP,pday:plast};
+ // ===== 每日數量（品項順序同 V；六類金額與零件銷售走每日累計相減） =====
+ const DQ={};for(const key in SP){if(key==='sales')continue;DQ[key]=SP[key].map(([F,m,col])=>{if(col==='amt')return null;const o={};for(const x of F){if(!x.u||!x.q||!m(x))continue;const k=x.dt.slice(8);const q=o[x.u]||(o[x.u]={});q[k]=(q[k]||0)+x.q}return o})}
  // ===== 自動核對 =====
  const chk=[];const close=(a,b,t)=>Math.abs(a-b)<=(t||0.5);
+ for(const key in DQ)DQ[key].forEach((o,i)=>{if(!o)return;const it=key==='six'?{name:SIX.key[i-1][0],a:SIX.key[i-1][1]}:key==='brake'?X.brake[0]:X[key][i];for(const u of new Set([...Object.keys(it.a),...Object.keys(o)])){const s=sum(o[u]||{}),w=it.a[u]||0;if(!close(s,w))chk.push(`${it.name} ${u} 每日加總 ${s} ≠ 當月實績 ${w}`)}});
  for(const key in X)X[key].forEach((it,i)=>{if(key==='sales'||key==='six')return;const e=V[key][i];if(!e)return;for(const role of ['ps','pt']){for(const u of new Set([...Object.keys(it.a),...Object.keys(e[role])])){const s=(e[role][u]||[]).reduce((s,r)=>s+r[1],0);const want=key==='brake'&&i===1?(X.brake[0].a[u]||0):(it.a[u]||0);if(!close(s,want))chk.push(`${it.name} ${u} ${role==='ps'?'專員':'技師'}加總 ${s} ≠ 實績 ${want}`)}}});
  for(const c of cards){if(c.key==='tpms'||c.key==='brake')continue;const it=c.items[0];const sp=c.sites.reduce((s,r)=>s+(r[3]||0)+(r[4]||0),0);if(!close(sp,it.p+it.s,1))chk.push(`${c.title} 各廠加總 ${sp} ≠ 合計 ${it.p+it.s}`)}
  if(plast&&plast>last)err.push(`PTR007 只到 ${last}，但 PTR015 已經到 ${plast}：PTR007 可能沒上傳到，或下載成「統計表」，請上傳 PTR007P1 明細`);else if(last.slice(0,7)!==plast.slice(0,7))err.push(`PTR007 資料月份（${last}）和 PTR015（${plast}）不同月`);
  const ymT=(S(TS[0]&&TS[0][0]).match(/(\d{4})年(\d{1,2})月/)||[]);if(ymT[1]&&(+ymT[2]!==+last.slice(5,7)))err.push(`目標檔是 ${ymT[1]} 年 ${ymT[2]} 月，資料是 ${last.slice(0,7)}`);
  const D={date:last.replace(/-/g,'/'),month:`${last.slice(0,4)} 年 ${+last.slice(5,7)} 月`,workdays:[wdE,wdT],cards};
  const hist2={...hist,[last.slice(0,7)]:site('劃線盤')};
- return {D,X,SIX,NM,MOMS,STREG,EXP:wdT?wdE/wdT:1,PER,BQ,hist:hist2,tgtMonth:(ymT[1]?ymT[1]+'-'+String(ymT[2]).padStart(2,'0'):''),err,warn,chk:chk.concat(err.length?[]:[]),uniq:[...new Set(warn)]};
+ return {D,X,SIX,NM,MOMS,STREG,EXP:wdT?wdE/wdT:1,PER,DQ,AMT:AMT_D,BQ,hist:hist2,tgtMonth:(ymT[1]?ymT[1]+'-'+String(ymT[2]).padStart(2,'0'):''),err,warn,chk:chk.concat(err.length?[]:[]),uniq:[...new Set(warn)]};
 }
 function monthName(ymd){return String(+ymd.slice(5,7))}
-const api={compute,CFG};
+const api={compute,CFG,srpAmt,cumOf};
 if(typeof module!=='undefined')module.exports=api;else root.TMCALC=api;
 })(this);

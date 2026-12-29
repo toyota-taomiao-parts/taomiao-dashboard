@@ -29,15 +29,21 @@ function p7range(data){for(const sh of data){for(const row of sh.slice(0,12)){fo
 function setStatus(line){const rp=path.join(ROOT,'README.md');let r=fs.readFileSync(rp,'utf8');const blk='<!--STATUS-->\n'+line+'\n<!--/STATUS-->';if(/<!--STATUS-->[\s\S]*?<!--\/STATUS-->/.test(r))r=r.replace(/<!--STATUS-->[\s\S]*?<!--\/STATUS-->/,blk);else r=blk+'\n\n'+r;fs.writeFileSync(rp,r)}
 if(process.argv[2]==='--busy'){setStatus('# ⏳ 更新中…請 3 分鐘後重新整理這一頁');process.exit(0)}
 function nowTW(){const t=new Date(Date.now()+8*3600e3);return `${t.getUTCFullYear()}/${t.getUTCMonth()+1}/${t.getUTCDate()} ${String(t.getUTCHours()).padStart(2,'0')}:${String(t.getUTCMinutes()).padStart(2,'0')}`}
+// 每日累計金額：每份 SRP801 依檔名日期（…_1228.xlsx）留一筆；同一天兩份取較晚上傳的
+function dayAmt(srps,map,ym,saved){const o={};for(const k in saved||{})if(k.slice(0,7)===ym)o[k]=saved[k];
+ const h=map.findIndex(r=>r&&r.some(c=>S(c)==='廠別歸屬'));if(h<0)return o;const f=map[h].findIndex(c=>S(c)==='廠別'),g=map[h].findIndex(c=>S(c)==='廠別歸屬');const U={};for(const r of map.slice(h+1))if(S(r[f]))U[S(r[f])]=S(r[g]);
+ for(const e of srps.slice().sort((a,b)=>a.t-b.t)){const m=path.basename(e.p).match(/_(\d{2})(\d{2})\D/);if(!m||m[1]!==ym.slice(5)||+m[2]<1||+m[2]>31)continue;try{o[ym+'-'+m[2]]=TMCALC.cumOf(TMCALC.srpAmt(e.c.data,U))}catch(x){}}
+ return o}
 function main(){
  const state=JSON.parse(fs.readFileSync(STATE,'utf8'));const F=state.FIX;
  const files=walk(IN).filter(p=>/\.xlsx?$/i.test(p)&&!path.basename(p).startsWith('~$'));
  const rel=p=>path.relative(IN,p).split(path.sep).join('/');
- const log=[];const bad=[];const got={ptr007:[]};
+ const log=[];const bad=[];const got={ptr007:[]};const srps=[];
  for(const p of files){let c=null;try{c=classify(fs.readFileSync(p))}catch(e){log.push('✗ '+rel(p)+'：讀不到（'+e.message+'）');if(/統計表/.test(e.message))bad.push(rel(p)+'：'+e.message);continue}
   if(!c){log.push('－ '+rel(p)+'：不是需要的報表，略過');continue}
   const t=gitTime(p);const ent={p,name:rel(p),c,t};
   if(c.kind==='ptr007'){ent.r=p7range(c.data);got.ptr007.push(ent);continue}
+  if(c.kind==='srp801')srps.push(ent);
   const o=got[c.kind];if(o){const keep=(c.ym||'')>(o.c.ym||'')||((c.ym||'')===(o.c.ym||'')&&t>=o.t);log.push('－ '+(keep?o.name:ent.name)+'：'+c.label+'有兩份，用較新的「'+(keep?ent.name:o.name)+'」');if(!keep)continue}
   got[c.kind]=ent}
  // PTR007：只用最新月份；被別份完全涵蓋的舊檔略過
@@ -51,6 +57,7 @@ function main(){
  if(miss.length){res.err.push('還缺：'+miss.join('、'));return res}
  const inp={ptr007:p7.flatMap(x=>x.c.data),srp801:got.srp801.c.data,ptr015:got.ptr015.c.data,trans:got.trans.c.data,wd:got.trans.c.data.wd||null,
   map:got.map?got.map.c.data:F.map,emp:got.emp?got.emp.c.data:F.emp,tgt:got.tgt?Object.assign({},F.tgt,got.tgt.c.data):F.tgt,six:F.six,hist:F.hist||{}};
+ inp.amt=dayAmt(srps,inp.map,lastYm.replace('/','-'),state.AMT);
  let o;try{o=TMCALC.compute(inp)}catch(e){res.err.push('無法計算：'+e.message);return res}
  const rng=p7.filter(e=>e.r).map(e=>[e.name,e.r[0],e.r[1]]);for(const e of p7)if(!e.r)o.uniq.push(`「${e.name}」看不到日結日期，無法檢查是否重複`);
  rng.sort((p,q)=>p[1]<q[1]?-1:1);const nx=d=>{const t=new Date(d.replace(/\//g,'-')+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+1);return t.toISOString().slice(0,10).replace(/-/g,'/')};
@@ -62,7 +69,7 @@ function main(){
  if(res.err.length||o.chk.length)return res;
  const fix={map:inp.map,emp:inp.emp,tgt:inp.tgt,six:F.six,hist:o.hist,tgtMonth:tgtYm};
  const files2=[...p7.map(x=>x.name),...['srp801','ptr015','trans','tgt','map','emp'].filter(k=>got[k]).map(k=>got[k].name)];
- const tm={D:o.D,X:o.X,SIX:o.SIX,NM:o.NM,MOMS:o.MOMS,STREG:o.STREG,EXP:o.EXP,PER:o.PER,BQ:o.BQ,FIX:fix,meta:{updated:res.time,files:files2,auto:true}};
+ const tm={D:o.D,X:o.X,SIX:o.SIX,NM:o.NM,MOMS:o.MOMS,STREG:o.STREG,EXP:o.EXP,PER:o.PER,DQ:o.DQ,AMT:o.AMT,BQ:o.BQ,FIX:fix,meta:{updated:res.time,files:files2,auto:true}};
  res.ok=true;res.tm=tm;return res}
 const res=main();
 fs.mkdirSync(OUT,{recursive:true});
@@ -84,7 +91,7 @@ if(res.ok){
  const tpl=fs.readFileSync(TPL,'utf8');
  const html=tpl.replace(/(<script id="tmdata" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+j.replace(/</g,'\\u003c')+b);
  fs.writeFileSync(path.join(OUT,'index.html'),html);
- const st=JSON.parse(fs.readFileSync(STATE,'utf8'));st.FIX=tm.FIX;st.last={date:tm.D.date,updated:tm.meta.updated};fs.writeFileSync(STATE,JSON.stringify(st));
+ const st=JSON.parse(fs.readFileSync(STATE,'utf8'));st.FIX=tm.FIX;st.AMT=tm.AMT;st.last={date:tm.D.date,updated:tm.meta.updated};fs.writeFileSync(STATE,JSON.stringify(st));
 }
 fs.writeFileSync(path.join(OUT,'status.json'),JSON.stringify(status));
 console.log(md);
