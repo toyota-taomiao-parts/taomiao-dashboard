@@ -407,12 +407,22 @@ table.dd tr.all td{background:#1e3a8a;color:#fff;font-weight:700}
 table.dd td.wk{color:#1d4ed8;font-weight:700;background:#f3f6fe}table.dd tr.all td.wk{color:#fff;background:#1e3a8a}table.dd tr.shop td.wk{background:#d5e0fa}table.dd tr.sum td.wk{background:#dde6fb}
 .dnote{font-size:13px;color:#6b7280;margin:6px 0}
 @media (max-width:640px){.rc.panel.wd{padding:8px 5px}.wd .fbox{padding:5px 3px 6px;border-width:2px}table.dd{font-size:14px}table.dd th,table.dd td{padding:7px 5px}table.dd th{font-size:13px}table.dd th:first-child,table.dd td:first-child{padding-left:8px}table.dd tr.kid td{font-size:13px}table.dd tr.kid td:first-child{padding-left:8px}table.dd td:first-child{font-size:15px}table.dd tr.kid td:first-child{font-size:13px}}
-</style></head><body>
+</style><style>
+/* 回看上個月 */
+header #per .ymw{position:relative;display:inline-flex;align-items:center;background:#fff;color:#1d4ed8;font-weight:700;font-size:14px;padding:6px 12px;white-space:nowrap}
+header #per .ymw:focus-within{outline:2px solid #fbbf24;outline-offset:-2px}
+header #per .ymw select{position:absolute;inset:0;width:100%!important;height:100%;min-height:0;max-width:none!important;opacity:0;cursor:pointer;font-size:16px!important}
+@media (max-width:640px){header #per .ymw{padding:4px 8px;font-size:13px}}
+#banner.past{background:#fff7e0;border-color:#e8b93c;color:#6b4a00;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#banner.past button{border:0;background:#1d4ed8;color:#fff;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+html.ispast .updb,html.ispast .dlb{display:none!important}
+</style>
+</head><body>
 <header><div class="wrap topbar"><div class="lupd">最新更新 <b id="lupd"></b><button class="dlb" onclick="updSave()" title="下載到自己電腦，可用自己的報表更新">⬇ 下載單機版</button></div>
 <div class="ttl"><h1><span class="hico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="5.5" y="12" width="3" height="6" rx=".6" fill="#93c5fd" stroke="none"/><rect x="10.5" y="9" width="3" height="9" rx=".6" fill="#60a5fa" stroke="none"/><rect x="15.5" y="6" width="3" height="12" rx=".6" fill="#1d4ed8" stroke="none"/><path d="M5 9.5l5-4 3.5 2.5L19 3.5"/><path d="M15.5 3.5H19V7"/></svg></span>桃苗零件實績儀表板</h1>
 <div class="sub">資料日 <b id="dt"></b>・<span id="mo"></span><span class="updb">・<button onclick="updOpen()" title="下載報表後在這裡更新">⟳ 更新資料</button></span><span class="wsep">・</span><span class="wdx">工作天 <b id="wde"></b>／應工作天 <b id="wdt"></b>・推進率 <b id="ep"></b></span></div></div>
 <div class="ctl">
-<div><span class="lbl">期間</span><span class="seg" id="per"><button aria-pressed="true">當月</button><button disabled title="2027 年起累積">本季</button><button disabled title="2027 年起累積">本年</button></span></div>
+<div><span class="lbl">期間</span><span class="seg" id="per"><button id="perm" aria-pressed="true">當月</button><button disabled title="2027 年起累積">本季</button><button disabled title="2027 年起累積">本年</button></span></div>
 <div><span class="lbl">範圍</span><span class="seg" id="rgbtn"><button data-v="">桃苗整體</button><button data-v="R:北區">北區</button><button data-v="R:南區">南區</button></span></div><div><span class="lbl">服務廠</span><select id="sc"></select></div>
 </div></div></header>
 <div class="tabbar"><div class="wrap"><nav class="tabs" id="tabs"><button data-v="ov" aria-pressed="true">總覽</button><button data-v="sales" aria-pressed="false">零件銷售</button><button data-v="tyre" aria-pressed="false">輪胎</button><button data-v="bat" aria-pressed="false">電瓶</button><button data-v="six" aria-pressed="false">六類商品</button><button data-v="o3" aria-pressed="false">O3</button><button data-v="tpms" aria-pressed="false">TPMS</button><button data-v="chem" aria-pressed="false">化學品</button><button data-v="brake" aria-pressed="false">劃線盤</button></nav></div></div>
@@ -795,7 +805,7 @@ window.addEventListener('load',()=>{
 </script>
 <script>
 window.__TPL='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
-const TM=(()=>{try{const p=sessionStorage.getItem('tmPending');if(p){sessionStorage.removeItem('tmPending');return JSON.parse(p)}}catch(e){}return JSON.parse(document.getElementById('tmdata').textContent)})();const {D,X,SIX,NM,MOMS,STREG,PER}=TM;const EXP=TM.EXP;const BQ=TM.BQ||'10–12 月';
+const TM=(()=>{try{const h=sessionStorage.getItem('tmPast');if(h){sessionStorage.removeItem('tmPast');const t=JSON.parse(h);t.meta=Object.assign({},t.meta,{past:true,auto:false});return t}}catch(e){}try{const p=sessionStorage.getItem('tmPending');if(p){sessionStorage.removeItem('tmPending');return JSON.parse(p)}}catch(e){}return JSON.parse(document.getElementById('tmdata').textContent)})();const {D,X,SIX,NM,MOMS,STREG,PER}=TM;const EXP=TM.EXP;const BQ=TM.BQ||'10–12 月';
 (function(){if(!(TM.meta&&TM.meta.auto))return;const B='https://toyota-taomiao-parts.github.io/taomiao-dashboard/';if(!/^(https?|file):$/.test(location.protocol))return;const q='?t='+Date.now();fetch(B+'data.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.D||!j.meta)return;const cu=TM.meta&&TM.meta.updated||'';if(j.meta.updated===cu||j.D.date<TM.D.date)return;try{if(sessionStorage.getItem('tmAutoTried')===j.meta.updated)return;sessionStorage.setItem('tmAutoTried',j.meta.updated);sessionStorage.setItem('tmPending',JSON.stringify(j))}catch(e){return}location.reload()}).catch(()=>{});fetch(B+'status.json'+q,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(s=>{if(!s||s.ok)return;const d=document.createElement('div');d.className='autobad';d.innerHTML='⚠ '+s.time+' 上傳的報表核對沒過，網址仍是上一次的資料。<a href="https://github.com/toyota-taomiao-parts/taomiao-dashboard/blob/main/更新結果.md" target="_blank" rel="noopener">看原因</a><button onclick="this.parentNode.remove()">✕</button>';document.body.appendChild(d)}).catch(()=>{})})();
 
 
@@ -877,7 +887,7 @@ function overview(){ORDER=tabOrder();const el=document.getElementById('detail');
  el.innerHTML=`<div class="ovtop">${hero}<div><div class="blkt">各品項達成率（點卡進該品項）</div><div class="igrid">${cardsH}</div>${keyL}</div></div>`+mat;
 }
 const scopeShort=()=>state.site?state.site+' '+NM[state.site]+'＋所轄保修站':state.reg?state.reg:'全桃苗';
-function render(){document.getElementById('banner').textContent='目前顯示：'+scopeName();{const cv=state.site?'S:':state.reg?'R:'+state.reg:'';document.querySelectorAll('#rgbtn button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cv))}
+function render(){document.getElementById('banner').textContent='目前顯示：'+scopeName();if(TM.meta&&TM.meta.past)pastBanner();{const cv=state.site?'S:':state.reg?'R:'+state.reg:'';document.querySelectorAll('#rgbtn button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cv))}
  if(state.tab==='ov'){overview();return}
  const g=document.getElementById('cards');g.innerHTML='';
  D.cards.filter(c=>c.key===state.tab).forEach(c=>{const h=head(c);const r=h.t?h.act/h.t:null;const bad=r!=null&&r<EXP;
@@ -1118,4 +1128,16 @@ function matFix(){let f=document.querySelector('.matfix');const t=document.query
 addEventListener('scroll',matFix,{passive:true});addEventListener('resize',stickyFix);addEventListener('load',stickyFix);
 
 (function(){const f=()=>{const h=document.querySelector('header');document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')};addEventListener('resize',f);addEventListener('load',f);f()})();
+/* 回看上個月：docs/months.json＝清單，docs/months/YYYY-MM.json＝各月最後結果（2027 年 1 月起） */
+const YMB=/^https?:$/.test(location.protocol)?'':'https://toyota-taomiao-parts.github.io/taomiao-dashboard/';
+function ymNow(){return D.date.slice(0,7).replace('/','-')}function ymN(y){return +y.slice(5)}var YML;YML=YML||[];
+function ymKeep(){try{sessionStorage.setItem('tmKeep',JSON.stringify({tab:state.tab,reg:state.reg,site:state.site}))}catch(e){}}
+function ymLatest(){ymKeep();location.reload()}
+function ymGo(y){if(y===ymNow())return;if(YML.length&&y===YML[YML.length-1].ym)return ymLatest();
+ fetch(YMB+'months/'+y+'.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{JSON.parse(t);sessionStorage.setItem('tmPast',t);ymKeep();location.reload()}).catch(()=>{const e=document.getElementById('ymsel');if(e)e.value=ymNow();alert('讀不到 '+ymN(y)+' 月的資料，請稍後再試')})}
+function pastBanner(){const b=document.getElementById('banner'),l=YML&&YML.length?YML[YML.length-1].ym:'';b.className='past';b.innerHTML='';const t=document.createElement('span');t.textContent='正在看 '+D.month.replace(/ /g,'')+'最後結果（到 '+D.date.slice(5).split('/').map(Number).join('/')+'）・'+scopeName();const k=document.createElement('button');k.textContent=l?'回到 '+ymN(l)+' 月':'回到目前月份';k.onclick=ymLatest;b.append(t,k)}
+(function(){const m=TM.meta||{};if(m.past)document.documentElement.classList.add('ispast');if(!m.past&&!m.auto)return;
+ fetch(YMB+'months.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(l=>{if(!Array.isArray(l))return;const c=ymNow();if(!l.some(x=>x.ym===c))l.push({ym:c});l.sort((a,b)=>a.ym<b.ym?-1:1);YML=l;if(m.past)pastBanner();if(l.length<2)return;
+  const w=document.createElement('span');w.className='ymw';w.append(ymN(c)+' 月 ▾');const s=document.createElement('select');s.id='ymsel';s.setAttribute('aria-label','選擇月份');[...l].reverse().forEach((x,i)=>{const o=document.createElement('option');o.value=x.ym;o.textContent=x.ym.slice(0,4)+' 年 '+ymN(x.ym)+' 月'+(i?'':'（目前）');s.append(o)});s.value=c;s.onchange=()=>ymGo(s.value);w.append(s);document.getElementById('perm').replaceWith(w);dispatchEvent(new Event('resize'))}).catch(()=>{})})();
+(function(){let k=null;try{k=JSON.parse(sessionStorage.getItem('tmKeep')||'null');sessionStorage.removeItem('tmKeep')}catch(e){}if(!k)return;state.reg=k.reg||'';state.site=k.site||'';const e=document.getElementById('sc');if(e){const v=state.site?'S:'+state.site:state.reg?'R:'+state.reg:'';if([...e.options].some(o=>o.value===v))e.value=v}if(k.tab)goTab(k.tab);else render()})();
 </script></body></html>
