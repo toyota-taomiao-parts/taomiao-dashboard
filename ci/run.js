@@ -91,6 +91,11 @@ if(res.ok){
  const tpl=fs.readFileSync(TPL,'utf8');
  const html=tpl.replace(/(<script id="tmdata" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+j.replace(/</g,'\\u003c')+b);
  fs.writeFileSync(path.join(OUT,'index.html'),html);
+ // 每月最後結果（回看上個月用）：2027 年 1 月起，同月每次成功更新就覆蓋
+ {const MD=path.join(OUT,'months'),ym=tm.D.date.slice(0,7).replace('/','-');
+  if(ym>='2027-01'){fs.mkdirSync(MD,{recursive:true});const {FIX,...keep}=tm;keep.meta={updated:tm.meta.updated};fs.writeFileSync(path.join(MD,ym+'.json'),JSON.stringify(keep))}
+  const list=fs.existsSync(MD)?fs.readdirSync(MD).filter(n=>/^\d{4}-\d{2}\.json$/.test(n)).sort().map(n=>({ym:n.slice(0,7),date:JSON.parse(fs.readFileSync(path.join(MD,n),'utf8')).D.date})):[];
+  fs.writeFileSync(path.join(OUT,'months.json'),JSON.stringify(list))}
  const st=JSON.parse(fs.readFileSync(STATE,'utf8'));st.FIX=tm.FIX;st.AMT=tm.AMT;st.last={date:tm.D.date,updated:tm.meta.updated};fs.writeFileSync(STATE,JSON.stringify(st));
 }
 fs.writeFileSync(path.join(OUT,'status.json'),JSON.stringify(status));
