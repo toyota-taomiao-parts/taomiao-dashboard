@@ -402,7 +402,7 @@ table.dd tr.shop td{background:#e0e8fb;font-weight:700;border-top:2px solid #1d4
 table.dd tr.kid td{font-size:14px;color:#6b7280;padding-top:5px;padding-bottom:5px}table.dd tr.kid td:first-child{padding-left:20px;font-size:15px}
 table.dd tr.grp td{background:#f3f5f9;font-size:14px;font-weight:700;color:#374151}table.dd tr.sum td{background:#e8eefc;font-weight:700;border-top:2px solid #1d4ed8}
 table.dd tr.all td{background:#1e3a8a;color:#fff;font-weight:700}
-.ddb{margin-bottom:18px}
+.ddb{margin-bottom:18px}.ddb.whole h3.rt{background:#1e3a8a!important}
 table.dd td.wk{color:#1d4ed8;font-weight:700;background:#f3f6fe}table.dd tr.all td.wk{color:#fff;background:#1e3a8a}table.dd tr.shop td.wk{background:#d5e0fa}table.dd tr.sum td.wk{background:#dde6fb}
 .dnote{font-size:13px;color:#6b7280;margin:6px 0}
 @media (max-width:640px){.rc.panel.wd{padding:8px 5px}.wd .fbox{padding:5px 3px 6px;border-width:2px}table.dd{font-size:14px}table.dd th,table.dd td{padding:7px 5px}table.dd th{font-size:13px}table.dd th:first-child,table.dd td:first-child{padding-left:8px}table.dd tr.kid td{font-size:13px}table.dd tr.kid td:first-child{padding-left:8px}table.dd td:first-child{font-size:15px}table.dd tr.kid td:first-child{font-size:13px}}
@@ -1052,10 +1052,10 @@ function ddTables(c,SI,SUBST,SEPx){const key=c.key,idx=key==='sales'?SMK.indexOf
   if(SUBST){const ps=c.sites.map(r=>r[0]).filter(inR).sort();if(!ps.length)return;const ru=[];ps.forEach(p=>{const ks=[...vis].filter(u=>u!==p&&MOMS[u]===p).sort();const g=po?[p]:[p].concat(ks);ru.push(...g);b+=row(P(p),g,'shop')+(ks.length?row('└ 服務廠本身',[p],'kid')+ks.map(u=>row('└ 保修站 '+P(u),[u],'kid')).join(''):'')});tot.push(...ru);if(ps.length>1)b+=row(rg+'小計',ru,'sum')}
   else{const L=SEPx.filter(r=>inR(r[0]));if(!L.length)return;[['p','服務廠'],['s','保修站']].forEach(([k,n])=>{const us=L.filter(r=>r[3]===k).map(r=>r[0]);if(!us.length)return;tot.push(...us);b+=`<tr class="grp"><td>${n}</td>${'<td></td>'.repeat(cols.length+1)}</tr>`+us.map(u=>row(P(u),[u],'')).join('')+(us.length>1?row(n+'小計',us,'sum'):'')})}
   body[rg]=b});
- const RG0=Object.keys(body),ph=innerWidth<=640,W1=ph?106:236,all0=RG0.length>1?row('全桃苗',tot,'all'):'',cw=(w,i)=>{const l=Math.max((LEN[i]||0)*(ph?8.2:9.6),(w?w.n:'當月').length*(ph?8:9),(w?w.s.length:0)*(ph?6.9:6.6));return Math.ceil(Math.max(l,ph?28:34)+(ph?11:22))};
+ const RG0=Object.keys(body),ph=innerWidth<=640,W1=ph?106:236,all0=RG0.length>1?row('合計',tot,'sum tot1'):'',cw=(w,i)=>{const l=Math.max((LEN[i]||0)*(ph?8.2:9.6),(w?w.n:'當月').length*(ph?8:9),(w?w.s.length:0)*(ph?6.9:6.6));return Math.ceil(Math.max(l,ph?28:34)+(ph?11:22))};
  const cg=`<colgroup><col style="width:${W1}px">${[null].concat(cols).map((w,i)=>`<col style="width:${cw(w,i)}px">`).join('')}</colgroup>`;const mw=W1+[null].concat(cols).reduce((s,w,i)=>s+cw(w,i),0);
  const th=`<tr><th>廠別<small>單位：${unit}</small></th><th>當月<small>累計</small></th>${cols.map(w=>`<th${w.wk?' class="wk"':''}>${w.n}<small>${w.s}</small></th>`).join('')}</tr>`;const RG=Object.keys(body);
- return RG.map((rg,i)=>`<div class="ddb"><h3 class="rt">${state.site?state.site+' '+NM[state.site]:rg}</h3><div class="dhead"><table class="dd" style="min-width:${mw}px">${cg}<tbody>${th}</tbody></table></div><div class="dscr"><table class="dd" style="min-width:${mw}px">${cg}<tbody>${i===0?all0:''}${body[rg]}</tbody></table></div></div>`).join('')
+ return (all0?['']:[]).concat(RG).map(rg=>`<div class="ddb${rg?'':' whole'}"><h3 class="rt">${rg?(state.site?state.site+' '+NM[state.site]:rg):'全桃苗'}</h3><div class="dhead"><table class="dd" style="min-width:${mw}px">${cg}<tbody>${th}</tbody></table></div><div class="dscr"><table class="dd" style="min-width:${mw}px">${cg}<tbody>${rg?body[rg]:all0}</tbody></table></div></div>`).join('')
   +(cols.some(w=>w.mg)?`<div class="dnote">${ddMg()} 只有一份累計報表，金額無法拆開，合併顯示。</div>`:'')}
 function ddSync(){const L=[...document.querySelectorAll('.dscr')];L.forEach(s=>s.addEventListener('scroll',()=>{s.previousElementSibling.scrollLeft=s.scrollLeft;L.forEach(o=>{if(o!==s&&o.scrollLeft!==s.scrollLeft)o.scrollLeft=s.scrollLeft})},{passive:true}))}
 // ===== 專員／技師排行（右側面板）=====
