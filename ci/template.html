@@ -402,6 +402,7 @@ table.dd tr.shop td{background:#e0e8fb;font-weight:700;border-top:2px solid #1d4
 table.dd tr.kid td{font-size:14px;color:#6b7280;padding-top:5px;padding-bottom:5px}table.dd tr.kid td:first-child{padding-left:20px}
 table.dd tr.grp td{background:#f3f5f9;font-size:14px;font-weight:700;color:#374151}table.dd tr.sum td{background:#e8eefc;font-weight:700;border-top:2px solid #1d4ed8}
 table.dd tr.all td{background:#1e3a8a;color:#fff;font-weight:700}
+.ddb{margin-bottom:18px}.ddb.wk1{max-width:760px}
 .wkb{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.wkb button{border:0;border-radius:18px;padding:9px 14px;font-size:15px;font-weight:700;cursor:pointer;background:#e6eaf2;color:#1f2937}.wkb button span{font-weight:500}.wkb button[aria-pressed=true]{background:#1d4ed8;color:#fff}@media (max-width:640px){.wkb{gap:6px}.wkb button{padding:8px 10px;font-size:13px}}
 table.dd td.wk{color:#1d4ed8;font-weight:700;background:#f3f6fe}table.dd tr.all td.wk{color:#fff;background:#1e3a8a}table.dd tr.shop td.wk{background:#d5e0fa}table.dd tr.sum td.wk{background:#dde6fb}
 .dnote{font-size:13px;color:#6b7280;margin:6px 0}
@@ -1020,8 +1021,7 @@ function ddCols(mode,amtMode,get){const Y=+D.date.slice(0,4),Mo=+D.date.slice(5,
  const all=Object.keys(MOMS);let ch=ddChunks(amtMode);const cols=[];
  if(mode==='d'){ch.forEach(c=>{if(!all.some(u=>Math.abs(get(u,c))>0.5))return;cols.push(c.a===c.b?{n:Mo+'/'+c.a,s:'週'+'日一二三四五六'[new Date(Y,Mo-1,c.a).getDay()],c:[c]}:{n:c.a+'–'+c.b,s:'合併',mg:1,c:[c]})})}
  else{const W=ddWeeks(amtMode),w=W[Math.min(state.wi==null?W.length-1:state.wi,W.length-1)];
-  const day=w.c.filter(c=>all.some(u=>Math.abs(get(u,c))>0.5));const mg=w.c.length===1&&w.c[0].a!==w.c[0].b;
-  day.forEach(c=>{if(!mg)cols.push({n:Mo+'/'+c.a,s:'週'+'日一二三四五六'[new Date(Y,Mo-1,c.a).getDay()],c:[c]})});
+  const mg=w.c.length===1&&w.c[0].a!==w.c[0].b;
   cols.push(mg?{n:w.c[0].a+'–'+w.c[0].b,s:'合併',mg:1,wk:1,c:w.c}:{n:'第'+w.i+'週',s:w.cut?Mo+'/'+w.c[0].a+'–'+w.b:'合計',mg:w.cut,wk:1,c:w.c})}
  return cols.reverse()}
 // 週：週一～週日，只算當月；金額若有合併的多日報表，歸到起始那一週
@@ -1048,7 +1048,7 @@ function ddTables(c,SI,SUBST,SEPx){const key=c.key,idx=key==='sales'?SMK.indexOf
  const ph=innerWidth<=640,W1=ph?72:180,cw=w=>{const l=Math.max(F(w?val(tot,w):tot.reduce((s,u)=>s+(src.a[u]||0),0)).length*(ph?8.2:9.6),(w?w.n:'當月').length*(ph?8:9));return Math.ceil(Math.max(l,ph?28:34)+(ph?11:22))};
  const cg=`<colgroup><col style="width:${W1}px">${[null].concat(cols).map(w=>`<col style="width:${cw(w)}px">`).join('')}</colgroup>`;const mw=W1+[null].concat(cols).reduce((s,w)=>s+cw(w),0);
  const th=`<tr><th>廠別<small>${unit}</small></th><th>當月<small>累計</small></th>${cols.map(w=>`<th${w.wk?' class="wk"':''}>${w.n}<small>${w.s}</small></th>`).join('')}</tr>`;const RG=Object.keys(body);
- return (state.vw==='w'?ddWkBtns(am):'')+RG.map((rg,i)=>`<div style="margin-bottom:18px"><h3 class="rt">${state.site?state.site+' '+NM[state.site]:rg}</h3><div class="dhead"><table class="dd" style="min-width:${mw}px">${cg}<tbody>${th}</tbody></table></div><div class="dscr"><table class="dd" style="min-width:${mw}px">${cg}<tbody>${i===0&&RG.length>1?row('全桃苗',tot,'all'):''}${body[rg]}</tbody></table></div></div>`).join('')
+ return (state.vw==='w'?ddWkBtns(am):'')+RG.map((rg,i)=>`<div class="ddb${state.vw==='w'?' wk1':''}"><h3 class="rt">${state.site?state.site+' '+NM[state.site]:rg}</h3><div class="dhead"><table class="dd" style="min-width:${mw}px">${cg}<tbody>${th}</tbody></table></div><div class="dscr"><table class="dd" style="min-width:${mw}px">${cg}<tbody>${i===0&&RG.length>1?row('全桃苗',tot,'all'):''}${body[rg]}</tbody></table></div></div>`).join('')
   +(cols.some(w=>w.mg)?'<div class="dnote">「合併」：這幾天只有一份累計報表，金額無法逐日或逐週拆開。</div>':'')}
 function ddSync(){const L=[...document.querySelectorAll('.dscr')];L.forEach(s=>s.addEventListener('scroll',()=>{s.previousElementSibling.scrollLeft=s.scrollLeft;L.forEach(o=>{if(o!==s&&o.scrollLeft!==s.scrollLeft)o.scrollLeft=s.scrollLeft})},{passive:true}))}
 // ===== 專員／技師排行（右側面板）=====
