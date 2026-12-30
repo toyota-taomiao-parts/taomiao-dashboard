@@ -89,7 +89,8 @@ if(res.ok){
  const tm=res.tm;const j=JSON.stringify(tm);
  fs.writeFileSync(path.join(OUT,'data.json'),j);
  const tpl=fs.readFileSync(TPL,'utf8');
- const html=tpl.replace(/(<script id="tmdata" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+j.replace(/</g,'\\u003c')+b);
+ const ver=require('crypto').createHash('sha1').update(tpl).digest('hex').slice(0,10);fs.writeFileSync(path.join(OUT,'ver.json'),JSON.stringify({tpl:ver}));
+ const html=tpl.replace('<meta name="tpl" content="">',`<meta name="tpl" content="${ver}">`).replace(/(<script id="tmdata" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+j.replace(/</g,'\\u003c')+b);
  fs.writeFileSync(path.join(OUT,'index.html'),html);
  // 每月最後結果（回看上個月用）：2027 年 1 月起，同月每次成功更新就覆蓋
  {const MD=path.join(OUT,'months'),ym=tm.D.date.slice(0,7).replace('/','-');
