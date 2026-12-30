@@ -65,6 +65,13 @@ function main(){
  for(let i=1;i<rng.length;i++){if(rng[i][1]<=rng[i-1][2])o.err.push(`PTR007「${rng[i-1][0]}」和「${rng[i][0]}」日結日期重疊（${rng[i][1]}），會重複計算，請刪掉其中一份`);else if(rng[i][1]!==nx(rng[i-1][2])){const pv=new Date(rng[i][1].replace(/\//g,'-')+'T00:00:00Z');pv.setUTCDate(pv.getUTCDate()-1);o.err.push(`PTR007 缺 ${nx(rng[i-1][2])}～${pv.toISOString().slice(0,10).replace(/-/g,'/')} 的資料，請補上傳`)}}
  const tgtYm=got.tgt?got.tgt.c.ym:F.tgtMonth;
  if(tgtYm&&tgtYm!==ym.replace('/','-'))o.err.push(`每月目標是 ${tgtYm}，資料是 ${ym}：新月份請把當月的目標檔（零件及輪胎銷售目標通報）上傳到 05 資料夾`);
+ // 4 份報表要同一天：SRP801、PTR015 看檔名日期（…_1229），營業統計表看表頭日期（沒有才看檔名）；和 PTR007 資料日不同就擋
+ {const dd=o.D.date,md=dd.slice(5).replace('/','');const sh=x=>x.slice(0,2)+'/'+x.slice(2);
+  const fmd=n=>{const r=(path.basename(n).match(/\d{4,}/g)||[]).map(x=>x.slice(-4)).filter(x=>+x.slice(0,2)>=1&&+x.slice(0,2)<=12&&+x.slice(2)>=1&&+x.slice(2)<=31);return r.length?r[r.length-1]:''};
+  const tw=got.trans.c.data.wd&&got.trans.c.data.wd.date;let tmd='';if(tw){const m=S(tw).match(/(\d{1,2})\D(\d{1,2})\s*$/);if(m)tmd=m[1].padStart(2,'0')+m[2].padStart(2,'0')}
+  const chk=[['SRP801',fmd(got.srp801.name),got.srp801.name],['PTR015',fmd(got.ptr015.name),got.ptr015.name],['營業統計表',tmd||fmd(got.trans.name),got.trans.name]];
+  const late=[];for(const [k,d,n] of chk){if(!d){o.uniq.push(`「${n}」看不出是哪一天的，請確認是 ${dd} 的`);continue}if(d!==md)late.push(`${k} 是 ${sh(d)} 的`)}
+  if(late.length)o.err.push(`報表日期不一致：PTR007 是 ${sh(md)}，但 ${late.join('、')}。4 份要同一天，請上傳 ${sh(md)} 的 ${late.map(x=>x.split(' ')[0]).join('、')}（上傳後會自動更新）`)}
  res.err=bad.concat(o.err);res.chk=o.chk;res.warn=o.uniq;res.date=o.D.date;res.wd=o.D.workdays;
  if(res.err.length||o.chk.length)return res;
  const fix={map:inp.map,emp:inp.emp,tgt:inp.tgt,six:F.six,hist:o.hist,tgtMonth:tgtYm};
