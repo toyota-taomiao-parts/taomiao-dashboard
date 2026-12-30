@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="tpl" content="">
 <title>桃苗零件實績儀表板</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -1129,6 +1129,10 @@ addEventListener('scroll',matFix,{passive:true});addEventListener('resize',stick
 const YMB=/^https?:$/.test(location.protocol)?'':'https://toyota-taomiao-parts.github.io/taomiao-dashboard/';
 function ymNow(){return D.date.slice(0,7).replace('/','-')}function ymN(y){return +y.slice(5)}var YML;YML=YML||[];
 function ymKeep(){try{sessionStorage.setItem('tmKeep',JSON.stringify({tab:state.tab,reg:state.reg,site:state.site}))}catch(e){}}
+// 版面換新：網址上的版面版本（ver.json）和這一頁不同，就自動改開新版（保留目前品項與範圍）
+(function(){const B='https://toyota-taomiao-parts.github.io/taomiao-dashboard/',me=(document.querySelector('meta[name="tpl"]')||{}).content;if(!me||!location.href.startsWith(B)||(TM.meta&&TM.meta.past))return;let t=0;
+ const chk=()=>{if(document.hidden||Date.now()-t<60000)return;t=Date.now();fetch(B+'ver.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const v=j&&j.tpl;if(!/^[0-9a-f]{10}$/.test(v||'')||v===me)return;const u=new URL(location.href);if(u.searchParams.get('v')===v)return;u.searchParams.set('v',v);ymKeep();location.replace(u.href)}).catch(()=>{})};
+ chk();document.addEventListener('visibilitychange',chk);window.addEventListener('pageshow',chk)})();
 function ymLatest(){ymKeep();location.reload()}
 function ymGo(y){if(y===ymNow())return;if(YML.length&&y===YML[YML.length-1].ym)return ymLatest();
  fetch(YMB+'months/'+y+'.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{JSON.parse(t);sessionStorage.setItem('tmPast',t);ymKeep();location.reload()}).catch(()=>{const e=document.getElementById('ymsel');if(e)e.value=ymNow();alert('讀不到 '+ymN(y)+' 月的資料，請稍後再試')})}
