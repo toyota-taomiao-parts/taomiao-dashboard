@@ -416,9 +416,11 @@ header #per .ymw select{position:absolute;inset:0;width:100%!important;height:10
 #banner.past{background:#fff7e0;border-color:#e8b93c;color:#6b4a00;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 #banner.past button{border:0;background:#1d4ed8;color:#fff;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 html.ispast .updb,html.ispast .dlb{display:none!important}
-/* 首次使用教學 */
+/* 使用教學 */
 .lupd .tourb{font:inherit;margin-left:8px;padding:1px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.15);color:#fff;cursor:pointer}
 @media (max-width:640px){.lupd .tourb{padding:4px 10px}}
+.tourb.side{display:none}
+@media (min-width:1100px){.lupd .tourb{display:none}.tabbar .wrap{min-height:100%;display:flex;flex-direction:column}.tourb.side{display:block;margin:auto 8px 12px;padding:8px 2px;border:1px solid #c7d4f7;border-radius:10px;background:#eef2fd;color:#1d4ed8;font:inherit;font-size:14px;font-weight:700;cursor:pointer}}
 #tour{position:fixed;inset:0;z-index:120;overflow:hidden;pointer-events:none}
 #tour .bk{position:absolute;background:rgba(15,23,42,.62);pointer-events:auto;touch-action:none}
 #tour .hole{position:absolute;box-shadow:0 0 0 3px #facc15;border-radius:4px;pointer-events:auto;touch-action:none}
@@ -436,14 +438,14 @@ html.ispast .updb,html.ispast .dlb{display:none!important}
 #tour .tf button.sk{border-color:transparent;color:#6b7280;padding:6px 8px}
 </style>
 </head><body>
-<header><div class="wrap topbar"><div class="lupd">最新更新 <b id="lupd"></b><button class="dlb" onclick="updSave()" title="下載到自己電腦，可用自己的報表更新">⬇ 下載單機版</button><button class="tourb" onclick="tourStart()">？教學</button></div>
+<header><div class="wrap topbar"><div class="lupd">最新更新 <b id="lupd"></b><button class="dlb" onclick="updSave()" title="下載到自己電腦，可用自己的報表更新">⬇ 下載單機版</button><button class="tourb" onclick="tourStart()">使用教學</button></div>
 <div class="ttl"><h1><span class="hico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="5.5" y="12" width="3" height="6" rx=".6" fill="#93c5fd" stroke="none"/><rect x="10.5" y="9" width="3" height="9" rx=".6" fill="#60a5fa" stroke="none"/><rect x="15.5" y="6" width="3" height="12" rx=".6" fill="#1d4ed8" stroke="none"/><path d="M5 9.5l5-4 3.5 2.5L19 3.5"/><path d="M15.5 3.5H19V7"/></svg></span>桃苗零件實績儀表板</h1>
 <div class="sub">資料日 <b id="dt"></b>・<span id="mo"></span><span class="updb">・<button onclick="updOpen()" title="下載報表後在這裡更新">⟳ 更新資料</button></span><span class="wsep">・</span><span class="wdx">工作天 <b id="wde"></b>／應工作天 <b id="wdt"></b>・推進率 <b id="ep"></b></span></div></div>
 <div class="ctl">
 <div><span class="lbl">期間</span><span class="seg" id="per"><button id="perm" aria-pressed="true">當月</button><button disabled title="2027 年起累積">本季</button><button disabled title="2027 年起累積">本年</button></span></div>
 <div><span class="lbl">範圍</span><span class="seg" id="rgbtn"><button data-v="">桃苗整體</button><button data-v="R:北區">北區</button><button data-v="R:南區">南區</button></span></div><div><span class="lbl">服務廠</span><select id="sc"></select></div>
 </div></div></header>
-<div class="tabbar"><div class="wrap"><nav class="tabs" id="tabs"><button data-v="ov" aria-pressed="true">總覽</button><button data-v="sales" aria-pressed="false">零件銷售</button><button data-v="tyre" aria-pressed="false">輪胎</button><button data-v="bat" aria-pressed="false">電瓶</button><button data-v="six" aria-pressed="false">六類商品</button><button data-v="o3" aria-pressed="false">O3</button><button data-v="tpms" aria-pressed="false">TPMS</button><button data-v="chem" aria-pressed="false">化學品</button><button data-v="brake" aria-pressed="false">劃線盤</button></nav></div></div>
+<div class="tabbar"><div class="wrap"><nav class="tabs" id="tabs"><button data-v="ov" aria-pressed="true">總覽</button><button data-v="sales" aria-pressed="false">零件銷售</button><button data-v="tyre" aria-pressed="false">輪胎</button><button data-v="bat" aria-pressed="false">電瓶</button><button data-v="six" aria-pressed="false">六類商品</button><button data-v="o3" aria-pressed="false">O3</button><button data-v="tpms" aria-pressed="false">TPMS</button><button data-v="chem" aria-pressed="false">化學品</button><button data-v="brake" aria-pressed="false">劃線盤</button></nav><button class="tourb side" onclick="tourStart()">使用教學</button></div></div>
 <div class="wrap main">
 <div id="banner"></div>
 <section id="detail"></section>
@@ -1162,10 +1164,10 @@ function pastBanner(){const b=document.getElementById('banner'),l=YML&&YML.lengt
 (function(){let k=null;try{k=JSON.parse(sessionStorage.getItem('tmKeep')||'null');sessionStorage.removeItem('tmKeep')}catch(e){}if(!k)return;state.reg=k.reg||'';state.site=k.site||'';const e=document.getElementById('sc');if(e){const v=state.site?'S:'+state.site:state.reg?'R:'+state.reg:'';if([...e.options].some(o=>o.value===v))e.value=v}if(k.tab)goTab(k.tab);else render()})();
 </script>
 <script>
-/* 首次使用教學：每台裝置自動出現一次（localStorage tmTour），右上角「？教學」可重看。
+/* 使用教學：不自動跳出，點「使用教學」才開始（電腦在左邊最下方，手機在標題區）。
    有 done 的步驟：點亮起的地方，或按「下一步」代為切換；「上一步」畫面也會跟著切回 */
 const tourStart=(function(){
- const KEY='tmTour',wide=()=>innerWidth>=1100,$$=s=>[...document.querySelectorAll(s)],scp=()=>state.reg+'|'+state.site;
+ const wide=()=>innerWidth>=1100,$$=s=>[...document.querySelectorAll(s)],scp=()=>state.reg+'|'+state.site;
  const seg=n=>$$('.vwseg .seg button').slice(n,n+1),mat=()=>$$('.scroll>table.mat th:last-child,.scroll>table.mat td.lag');
  const STEPS=[
   {tab:'ov',el:()=>$$('#rgbtn,#sc'),fix:1,base:1,done:()=>scp()!==from,go:()=>scope(state.reg==='北區'?'':'R:北區'),h:'點這裡，換一個範圍',p:()=>'可以選北區、南區，或單一服務廠。'},
@@ -1178,7 +1180,7 @@ const tourStart=(function(){
   {tab:'tyre',vw:'m',ps:0,el:()=>$$('table.it tr.pk').slice(0,1),done:()=>!!state.pshop,h:'點這一個服務廠',p:()=>'點下去，看這個廠的人員銷售排行。'},
   {tab:'tyre',vw:'m',ps:1,role:'ps',el:()=>pane('.ppc .seg button').slice(1,2),done:()=>state.prole==='pt',h:'點「技師」',p:()=>'現在是專員排行，點一下換成技師。'},
   {tab:'tyre',vw:'m',ps:1,role:'pt',el:()=>pane(''),h:'已換成技師排行',p:()=>'隨時可以切回專員，也能切換當月、當日。'},
-  {tab:'ov',el:()=>$$('.tourb'),fix:1,h:'學會了！',p:()=>'想再看一次，隨時點「？教學」。'}];
+  {tab:'ov',el:()=>$$('.tourb'),fix:1,h:'學會了！',p:()=>'想再看一次，隨時點「使用教學」。'}];
  const pane=q=>$$((wide()?'.pwrap>aside ':'tr.pprow .ppane ')+q);
  const scope=v=>{state.reg=v.startsWith('R:')?v.slice(2):'';state.site=v.startsWith('S:')?v.slice(2):'';document.getElementById('sc').value=v||back.all;render()};
  let box=null,i=0,back=null,raf=0,from='',shop='';
@@ -1200,7 +1202,7 @@ const tourStart=(function(){
   if(s.fix)scrollTo(0,0);else{const r=rect();if(r){const cs=getComputedStyle(document.documentElement),v=k=>parseFloat(cs.getPropertyValue(k))||0,top=v('--hh')+v('--tb')+(s.ps===1&&!wide()?v('--rth')+(($$('table.it thead').find(vis)||{}).offsetHeight||0):0);scrollTo(0,Math.max(0,scrollY+r.t-top-Math.max(16,Math.min((innerHeight-top)*.3,innerHeight-top-(r.b-r.t)-210))))}}
   box.classList.toggle('tap',!!s.done);box.querySelector('h2').textContent=(s.done?'👆 ':'')+(typeof s.h==='function'?s.h():s.h);box.querySelector('p').textContent=s.p();box.querySelector('.tn').textContent=(i+1)+'／'+STEPS.length;
   const last=i===STEPS.length-1,nx=box.querySelector('.nx');box.querySelector('.pv').disabled=!i;box.querySelector('.sk').hidden=last;nx.textContent=last?'開始使用':'下一步';place();(s.done?box.querySelector('.tip'):nx).focus({preventScroll:true})}
- function end(){try{localStorage.setItem(KEY,'1')}catch(e){}cancelAnimationFrame(raf);removeEventListener('keydown',key,true);box.remove();box=null;
+ function end(){cancelAnimationFrame(raf);removeEventListener('keydown',key,true);box.remove();box=null;
   // 練習時換過的範圍、品項全部還原，避免之後看錯數字
   Object.assign(state,back.s);document.getElementById('sc').value=back.sc;goTab(back.s.tab);state.vw=back.s.vw;render();scrollTo(0,back.y)}
  const next=()=>{const s=STEPS[i];if(i===STEPS.length-1)return end();if(s.done&&!s.done()){if(s.go)s.go();else{const e=s.el()[0];if(e)e.click()}}show(i+1)},prev=()=>{if(i)show(i-1)};
@@ -1211,8 +1213,6 @@ const tourStart=(function(){
   box.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
   box.querySelector('.sk').onclick=end;box.querySelector('.pv').onclick=prev;box.querySelector('.nx').onclick=next;
   document.body.appendChild(box);addEventListener('keydown',key,true);show(0);loop()}
- // 讀不到瀏覽器記錄時不自動跳出，避免每次都出現；回看舊月份時也不跳
- addEventListener('load',()=>setTimeout(()=>{try{if(TM.meta&&TM.meta.past||localStorage.getItem(KEY))return}catch(e){return}start()},500));
  return start})();
 </script>
 </body></html>
