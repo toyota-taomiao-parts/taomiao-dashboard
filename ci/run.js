@@ -70,8 +70,11 @@ function main(){
   const fmd=n=>{const r=(path.basename(n).match(/\d{4,}/g)||[]).map(x=>x.slice(-4)).filter(x=>+x.slice(0,2)>=1&&+x.slice(0,2)<=12&&+x.slice(2)>=1&&+x.slice(2)<=31);return r.length?r[r.length-1]:''};
   const tw=got.trans.c.data.wd&&got.trans.c.data.wd.date;let tmd='';if(tw){const m=S(tw).match(/(\d{1,2})\D(\d{1,2})\s*$/);if(m)tmd=m[1].padStart(2,'0')+m[2].padStart(2,'0')}
   const chk=[['SRP801',fmd(got.srp801.name),got.srp801.name],['PTR015',fmd(got.ptr015.name),got.ptr015.name],['營業統計表',tmd||fmd(got.trans.name),got.trans.name]];
-  const late=[];for(const [k,d,n] of chk){if(!d){o.uniq.push(`「${n}」看不出是哪一天的，請確認是 ${dd} 的`);continue}if(d!==md)late.push(`${k} 是 ${sh(d)} 的`)}
-  if(late.length)o.err.push(`報表日期不一致：PTR007 是 ${sh(md)}，但 ${late.join('、')}。4 份要同一天，請上傳 ${sh(md)} 的 ${late.map(x=>x.split(' ')[0]).join('、')}（上傳後會自動更新）`)}
+  // 比日期先後（跨年 12→01 也對）：其他報表比 PTR007 新＝缺 PTR007；比較舊＝缺其他報表
+  const newer=d=>{const dm=((+d.slice(0,2))-(+md.slice(0,2))+12)%12;return dm>0&&dm<6||(dm===0&&d>md)};
+  const late=[],ahead=[];for(const [k,d,n] of chk){if(!d){o.uniq.push(`「${n}」看不出是哪一天的，請確認是 ${dd} 的`);continue}if(d!==md)(newer(d)?ahead:late).push([k,d])}
+  if(ahead.length){const a=ahead.map(x=>x[1]).sort().pop();o.err.push(`報表日期不一致：${ahead.map(x=>x[0]+' 已經是 '+sh(x[1])).join('、')}，但 PTR007 只到 ${sh(md)}。請上傳 ${sh(a)} 的 PTR007（上傳後會自動更新）`)}
+  if(late.length)o.err.push(`報表日期不一致：PTR007 是 ${sh(md)}，但 ${late.map(x=>x[0]+' 是 '+sh(x[1])+' 的').join('、')}。4 份要同一天，請上傳 ${sh(md)} 的 ${late.map(x=>x[0]).join('、')}（上傳後會自動更新）`)}
  res.err=bad.concat(o.err);res.chk=o.chk;res.warn=o.uniq;res.date=o.D.date;res.wd=o.D.workdays;
  if(res.err.length||o.chk.length)return res;
  const fix={map:inp.map,emp:inp.emp,tgt:inp.tgt,six:F.six,hist:o.hist,tgtMonth:tgtYm};
